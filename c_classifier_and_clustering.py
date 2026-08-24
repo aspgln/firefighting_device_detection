@@ -1,10 +1,10 @@
 # %% [markdown]
-# # 12c — CLASSIFIER + CLUSTERING: stage-2 development and open-set evaluation
+# # c — CLASSIFIER + CLUSTERING: stage-2 development and open-set evaluation
 #
 # Last modified: 260824
 #
-# Third script of the decoupled reproduction series (12a data -> 12b detector ->
-# 12c classifier + clustering -> 12d test). Content = parts 3 and 4 of the monolithic
+# Third script of the decoupled reproduction series (a data -> b detector ->
+# c classifier + clustering -> d test). Content = parts 3 and 4 of the monolithic
 # 10b, unchanged; only the wiring is decoupled so classifier work never touches the
 # detector or the test split.
 #
@@ -16,7 +16,7 @@
 #   4    open-set behaviour: rejection of the unseen_eval pool (V1 vs V2),
 #        probability landscape, HDBSCAN clustering of the rejected crops + 2D view
 #
-# Inputs : crops/context/                       (built by 12a - run that first)
+# Inputs : crops/context/                       (built by a - run that first)
 #          Firefighting Device Detection.openset/data.yaml   (class names only)
 #          yolo26n-cls.pt                       (ImageNet pretrained, training only)
 # Outputs: models/classifier_crops_yolo26n.pt   (copied from training run)
@@ -51,12 +51,12 @@ SPLIT_41CLASS    = BASE / "Firefighting Device Detection.openset"   # class name
 UNSEEN_CLASS_IDS = [13, 14, 20, 36, 39]   # held out by 06b: never in train/valid sheets
 
 # --- stage 1 constants, repeated here ONLY to write pipeline_config.yaml -------
-# (the detector itself is trained/evaluated in 12b; these are its frozen values)
+# (the detector itself is trained/evaluated in b; these are its frozen values)
 DETECTOR_WEIGHTS_NAME = "detector_singleclass_yolo26m.pt"
 DETECTOR_CONF         = 0.25              # deployment confidence threshold
 DETECTOR_IMAGE_SIZE   = 640
 
-# --- crop geometry (must match what 12a used to build crops/) ------------------
+# --- crop geometry (must match what a used to build crops/) ------------------
 CROP_GROW    = 0.5    # each side grows by 50% of box size -> keeps adjacent text
 CROP_MIN_PAD = 16     # minimum padding in pixels (small boxes still get context)
 
@@ -77,7 +77,7 @@ CLUSTER_MIN_SIZE = 5    # HDBSCAN min_cluster_size
 PCA_DIMENSIONS   = 20
 
 # --- evaluation ----------------------------------------------------------------
-IOU_MATCH = 0.5         # written to pipeline_config.yaml for 12d's matching rule
+IOU_MATCH = 0.5         # written to pipeline_config.yaml for d's matching rule
 SEED      = 0
 
 # --- output layout -------------------------------------------------------------
@@ -94,7 +94,7 @@ PIPELINE_CONFIG    = MODELS / "pipeline_config.yaml"
 
 assert torch.cuda.is_available()
 if not (CROPS / "context" / "train").exists():
-    raise FileNotFoundError(f"{CROPS}/context missing - run 12a_prepare_datasets.py first")
+    raise FileNotFoundError(f"{CROPS}/context missing - run a_prepare_datasets.py first")
 names = yaml.safe_load(open(SPLIT_41CLASS / "data.yaml"))["names"]
 crop_class_dir = lambda cid: f"{cid:02d}_{names[cid]}"
 print(f"{len(names)} classes; unseen held-out ids: "
@@ -103,7 +103,7 @@ print(f"{len(names)} classes; unseen held-out ids: "
 # %% [markdown]
 # # PART 3 — stage 2: the crop classifier
 # A yolo26n-cls model fine-tuned on the context crops of the 36 seen classes (built by
-# 12a). The 5 unseen classes plus the one zero-training-crop class stay in the separate
+# a). The 5 unseen classes plus the one zero-training-crop class stay in the separate
 # unseen_eval pool that the classifier NEVER sees.
 
 # %% [markdown]
@@ -378,10 +378,10 @@ if previous_config.exists():
     print(f"cross-check vs frozen 07b value {previous_tau:.4f} (ACCEPT 0.95): "
           f"{'MATCH' if abs(previous_tau - tau) < 1e-4 else 'DIFFERENT (expected when ACCEPT != 0.95; otherwise weights were retrained?)'}")
 
-# the frozen pipeline configuration that 12d reads - the detector entries are the
-# frozen constants from the config cell (the weights themselves come from 12b)
+# the frozen pipeline configuration that d reads - the detector entries are the
+# frozen constants from the config cell (the weights themselves come from b)
 if not (MODELS / DETECTOR_WEIGHTS_NAME).exists():
-    print(f"WARNING: models/{DETECTOR_WEIGHTS_NAME} not on disk yet - run 12b before 12d")
+    print(f"WARNING: models/{DETECTOR_WEIGHTS_NAME} not on disk yet - run b before d")
 yaml.safe_dump({
     "detector_weights": f"models/{DETECTOR_WEIGHTS_NAME}",
     "detector_confidence": DETECTOR_CONF,
@@ -413,7 +413,7 @@ for class_dir in sorted((CROPS / "context" / "unseen_eval").iterdir()):
                                "probability": float(r.probs.top1conf)})
 unseen_df = pd.DataFrame(unseen_records)
 unseen_df["rejected"] = unseen_df["probability"] < tau
-# persisted so 12d can quote validation-era numbers without rerunning this script
+# persisted so d can quote validation-era numbers without rerunning this script
 unseen_df.assign(file=[f.name for f in unseen_df["file"]]).to_csv(
     PART4 / "unseen_predictions.csv", index=False)
 unknown_recall = unseen_df["rejected"].mean()
@@ -538,4 +538,4 @@ fig.savefig(PART4 / "cluster_2d_projection.png", dpi=110)
 plt.show()
 
 print("\nclassifier + clustering development complete - the frozen values are in "
-      f"{PIPELINE_CONFIG}; the one sanctioned test look is 12d")
+      f"{PIPELINE_CONFIG}; the one sanctioned test look is d")

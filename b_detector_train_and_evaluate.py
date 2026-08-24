@@ -1,10 +1,10 @@
 # %% [markdown]
-# # 12b — DETECTOR: train + evaluate the class-agnostic stage-1 detector
+# # b — DETECTOR: train + evaluate the class-agnostic stage-1 detector
 #
 # Last modified: 260824
 #
-# Second script of the decoupled reproduction series (12a data -> 12b detector ->
-# 12c classifier + clustering -> 12d test). Content = part 2 of the monolithic 10b,
+# Second script of the decoupled reproduction series (a data -> b detector ->
+# c classifier + clustering -> d test). Content = part 2 of the monolithic 10b,
 # unchanged; only the wiring is decoupled so the detector can be inspected without
 # touching the classifier or the test split.
 #
@@ -24,7 +24,7 @@
 # Outputs: models/detector_singleclass_yolo26m.pt         (copied from training run)
 #          report/figures/part2_detector/                 (all figures + CSVs)
 #
-# Standalone: does NOT need crops/, the classifier, or 12a's outputs.
+# Standalone: does NOT need crops/, the classifier, or a's outputs.
 # How to retrain from scratch: delete models/detector_singleclass_yolo26m.pt and run
 # 2a (~2 h on one A6000). With the weights present the script is inference + plotting.
 
@@ -683,5 +683,5 @@ for split in ["valid", "val_unseen"]:
                       box_color="orange", ncol=6,
                       out_path=PART2 / f"remaining_false_positives_dedup_loose_{split}.png")
 
-print("\ndetector evaluation complete - classifier development lives in 12c, "
-      "the frozen-pipeline test look in 12d")
+print("\ndetector evaluation complete - classifier development lives in c, "
+      "the frozen-pipeline test look in d")

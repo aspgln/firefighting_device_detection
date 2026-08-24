@@ -1,10 +1,10 @@
 # %% [markdown]
-# # 12a — DATASET PREPARATION: open-set split statistics + the crop dataset
+# # a — DATASET PREPARATION: open-set split statistics + the crop dataset
 #
 # Last modified: 260824
 #
-# First script of the decoupled reproduction series (12a data -> 12b detector ->
-# 12c classifier + clustering -> 12d test). Same content as 10a; only the series
+# First script of the decoupled reproduction series (a data -> b detector ->
+# c classifier + clustering -> d test). Same content as 10a; only the series
 # wiring changed. This script only touches DATA - no model is loaded. It documents
 # what the models are trained and judged on, and builds the crop dataset for the
 # stage-2 classifier.
@@ -60,7 +60,7 @@ print(f"{len(names)} classes; unseen held-out ids: "
 
 # %% [markdown]
 # ### Helpers
-# Shared with 12b/12c/12d via helper.py; config values are passed in from this script's
+# Shared with b/c/d via helper.py; config values are passed in from this script's
 # config cell so helper.py holds no constants of its own.
 
 # %%
@@ -238,4 +238,4 @@ for r, class_dir in enumerate(class_dirs):
 fig.suptitle("unseen_eval classes (context view) - the open-set rejection pool", fontsize=11)
 plt.tight_layout(); fig.savefig(PART1 / "unseen_pool_montage.png", dpi=110); plt.show()
 
-print("\ndataset preparation complete - continue with 12b (detector) and 12c (classifier)")
+print("\ndataset preparation complete - continue with b (detector) and c (classifier)")

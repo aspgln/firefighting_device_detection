@@ -1,12 +1,12 @@
 # %% [markdown]
-# # 12d — TEST EVALUATION: the frozen pipeline on the untouched test split
+# # d — TEST EVALUATION: the frozen pipeline on the untouched test split
 #
 # Last modified: 260824
 #
-# Last script of the decoupled reproduction series (12a data -> 12b detector ->
-# 12c classifier + clustering -> 12d test). Content = part 5 of the monolithic 10b,
+# Last script of the decoupled reproduction series (a data -> b detector ->
+# c classifier + clustering -> d test). Content = part 5 of the monolithic 10b,
 # unchanged. Every frozen value (tau, thresholds, crop rule, weight paths) is READ
-# from models/pipeline_config.yaml - written by 12c - so this script cannot hold a
+# from models/pipeline_config.yaml - written by c - so this script cannot hold a
 # diverging copy of the pipeline it claims to test.
 #
 #   5a0  what is actually in the test split (class distribution)
@@ -18,11 +18,11 @@
 #   5d   per-drawing overlays (the output as a user would see it)
 #   5e   summary.md - the numbers the report quotes
 #
-# Inputs : models/pipeline_config.yaml            (from 12c - the frozen values)
-#          models/detector_singleclass_yolo26m.pt (from 12b)
-#          models/classifier_crops_yolo26n.pt     (from 12c)
-#          crops/context/train/                   (from 12a - training-crop counts only)
-#          report/figures/part3+4 CSVs            (from 12c - validation-era numbers
+# Inputs : models/pipeline_config.yaml            (from c - the frozen values)
+#          models/detector_singleclass_yolo26m.pt (from b)
+#          models/classifier_crops_yolo26n.pt     (from c)
+#          crops/context/train/                   (from a - training-crop counts only)
+#          report/figures/part3+4 CSVs            (from c - validation-era numbers
 #                                                  quoted in the summary)
 #          Firefighting Device Detection.openset/test
 # Outputs: report/figures/part5_test/             (all figures, CSVs, summary.md)
@@ -61,7 +61,7 @@ PART5 = BASE / "report" / "figures" / "part5_test"
 PART5.mkdir(parents=True, exist_ok=True)
 
 if not PIPELINE_CONFIG.exists():
-    raise FileNotFoundError(f"{PIPELINE_CONFIG} missing - run 12c first (it calibrates "
+    raise FileNotFoundError(f"{PIPELINE_CONFIG} missing - run c first (it calibrates "
                             "tau and writes the frozen configuration)")
 config = yaml.safe_load(open(PIPELINE_CONFIG))
 print(yaml.safe_dump(config, sort_keys=False))
@@ -85,11 +85,11 @@ SEED           = 0
 
 assert torch.cuda.is_available()
 if not DETECTOR_WEIGHTS.exists():
-    raise FileNotFoundError(f"{DETECTOR_WEIGHTS} missing - run 12b first")
+    raise FileNotFoundError(f"{DETECTOR_WEIGHTS} missing - run b first")
 if not CLASSIFIER_WEIGHTS.exists():
-    raise FileNotFoundError(f"{CLASSIFIER_WEIGHTS} missing - run 12c first")
+    raise FileNotFoundError(f"{CLASSIFIER_WEIGHTS} missing - run c first")
 if not (CROPS / "context" / "train").exists():
-    raise FileNotFoundError(f"{CROPS}/context missing - run 12a first "
+    raise FileNotFoundError(f"{CROPS}/context missing - run a first "
                             "(training-crop counts contextualize the per-class results)")
 
 names = yaml.safe_load(open(SPLIT_41CLASS / "data.yaml"))["names"]
@@ -183,7 +183,7 @@ detection_metrics_curve(test_images, test_ground_truth, test_detections, PART5, 
                         SWEEP_MIN_CONF, DETECTOR_CONF, IOU_MATCH)
 
 # %%
-# re-scoring, mirroring the part-2 audit in 12b. PROTOCOL NOTE: same frozen detections
+# re-scoring, mirroring the part-2 audit in b. PROTOCOL NOTE: same frozen detections
 # at the same operating point - only the SCORING changes, nothing is tuned from test.
 #   dedup: drop any detection overlapping a higher-confidence detection at
 #          IoU > DEDUP_IOU (the 2f rule; duplicates are extra boxes on real symbols)
@@ -213,7 +213,7 @@ for iou_rule, label in [(IOU_MATCH, "strict"), (LOOSE_IOU, "loose ")]:
 
 # %%
 # detection confusion matrix under the corrected scoring (dedup + loose IoU) - the
-# 12b 2g format on the test split. Same frozen detections, only the scoring changes.
+# b 2g format on the test split. Same frozen detections, only the scoring changes.
 matches_cm, flags_cm = match_at_threshold(test_images, test_ground_truth,
                                           test_deduped, DETECTOR_CONF, LOOSE_IOU)
 TP_cm = sum(len(v) for v in matches_cm.values())
@@ -244,7 +244,7 @@ plt.show()
 # matching these are the only detector errors left on test (FN = 0), so this gallery
 # IS the complete stage-1 failure list under corrected scoring. Stage-1 only by
 # design (detector confidence in the title, no classifier verdict) so it stays
-# comparable with 12b's remaining_false_positives_dedup_loose_* galleries.
+# comparable with b's remaining_false_positives_dedup_loose_* galleries.
 remaining_fp_rows = [{"image_path": d["image_path"], "box": d["box"],
                       "title": f'detector confidence {d["detector_conf"]:.2f}'
                                f'\n[{d["image_path"].stem.split(".rf")[0]}]'}
@@ -258,7 +258,7 @@ show_crop_gallery(remaining_fp_rows,
 
 # %%
 # QC overlay on one full test sheet, CORRECTED scoring (deduped detections, loose
-# IoU matching) - the 12b 2c format: left = every ground-truth box (green = found,
+# IoU matching) - the b 2c format: left = every ground-truth box (green = found,
 # red = missed), right = every deduped detection (green = matched, orange = FP).
 # TEST_EXAMPLE_STEM = None picks the sheet with the most remaining errors;
 # set a (partial) filename stem to hand-pick.
@@ -671,7 +671,7 @@ print(f"all {len(test_images)} overlays -> {overlay_dir}")
 # %% [markdown]
 # ## 5e. Summary — the numbers the report quotes
 # The validation-era numbers (classifier seen accuracy, unknown-recall, cluster
-# purity) are read back from the CSVs 12c saved - recomputing them here would mean
+# purity) are read back from the CSVs c saved - recomputing them here would mean
 # rerunning the classifier, and quoting them from memory would be a hidden copy.
 
 # %%
@@ -680,29 +680,29 @@ unseen_csv = PART4 / "unseen_predictions.csv"
 contingency_csv = PART4 / "cluster_contingency.csv"
 for f in [validation_csv, unseen_csv, contingency_csv]:
     if not f.exists():
-        raise FileNotFoundError(f"{f} missing - run 12c first (it saves the "
+        raise FileNotFoundError(f"{f} missing - run c first (it saves the "
                                 "validation-era numbers this summary quotes)")
 validation_seen_accuracy = pd.read_csv(validation_csv)["correct"].mean()
 unknown_recall = pd.read_csv(unseen_csv)["rejected"].mean()
-contingency_12c = pd.read_csv(contingency_csv, index_col=0)
-clustered_rows = contingency_12c.loc[[c for c in contingency_12c.index if c != -1]]
+contingency_c = pd.read_csv(contingency_csv, index_col=0)
+clustered_rows = contingency_c.loc[[c for c in contingency_c.index if c != -1]]
 purity = clustered_rows.max(axis=1).sum() / clustered_rows.values.sum()
 
 n_seen_gt = sum(1 for gts in test_ground_truth.values()
                 for (cid, *_) in gts if cid not in UNSEEN_CLASS_IDS)
 n_correct = (seen_outcomes["outcome"] == "correct").sum()
-summary = f"""# End-to-end pipeline — final numbers (script 12d, run {pd.Timestamp.now():%y%m%d})
+summary = f"""# End-to-end pipeline — final numbers (script d, run {pd.Timestamp.now():%y%m%d})
 
-## Frozen pipeline (models/pipeline_config.yaml, written by 12c)
-detector  {DETECTOR_WEIGHTS.name}  (YOLO26m, single class, trained/evaluated in 12b)
+## Frozen pipeline (models/pipeline_config.yaml, written by c)
+detector  {DETECTOR_WEIGHTS.name}  (YOLO26m, single class, trained/evaluated in b)
           at confidence {DETECTOR_CONF}
 crop      context rule: grow {CROP_GROW} per side, minimum {CROP_MIN_PAD} px pad
 classifier {CLASSIFIER_WEIGHTS.name}  (yolo26n-cls, {len(class_id_of_head)} seen classes,
-          trained/evaluated in 12c)
+          trained/evaluated in c)
 rejection tau = {tau:.4f}  (calibrated: keeps {ACCEPT:.1%} of correct seen-validation crops)
 clustering classifier penultimate features -> PCA {PCA_DIMENSIONS} -> HDBSCAN (min size {CLUSTER_MIN_SIZE})
 
-## Validation (model selection happened here; numbers read from 12c's CSVs)
+## Validation (model selection happened here; numbers read from c's CSVs)
 classifier seen accuracy {validation_seen_accuracy:.4f}; unknown-recall {unknown_recall:.3f};
 cluster purity {purity:.3f}
 

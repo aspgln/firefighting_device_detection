@@ -1,5 +1,5 @@
 # %% [markdown]
-# # 12e — PIPELINE DIAGRAM: one summary figure of the two-stage open-set design
+# # e — PIPELINE DIAGRAM: one summary figure of the two-stage open-set design
 #
 # Last modified: 260824
 #

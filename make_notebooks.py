@@ -3,7 +3,7 @@
 #
 # Last modified: 260824
 #
-# Input : 12a..12e *.py scripts in this folder (percent-format cells)
+# Input : a..e *.py scripts (a_ through e_) in this folder (percent-format cells)
 # Output: one .ipynb per script, same basename, kernel "Python (bobyard)"
 # The .py files are the editable source — edit those, then rerun this script to
 # regenerate the notebooks. Never edit the notebooks directly.
@@ -14,7 +14,7 @@ import re
 import nbformat
 
 BASE = pathlib.Path(__file__).resolve().parent
-SCRIPTS = sorted(BASE.glob("12*.py"))
+SCRIPTS = sorted(BASE.glob("[a-e]_*.py"))
 
 for script in SCRIPTS:
     lines = script.read_text().splitlines()
