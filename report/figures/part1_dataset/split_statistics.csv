@@ -1,0 +1,5 @@
+split,images,boxes,classes
+train,92,2515,35
+valid,24,710,28
+val_unseen,14,136,5
+test,18,424,30
