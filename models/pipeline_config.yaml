@@ -1,0 +1,18 @@
+detector_weights: models/detector_singleclass_yolo26m.pt
+detector_confidence: 0.25
+detector_image_size: 640
+crop_grow: 0.5
+crop_min_pad: 16
+classifier_weights: models/classifier_crops_yolo26n.pt
+classifier_image_size: 128
+accept_rate: 0.975
+tau: 0.973401415348053
+unseen_class_ids:
+- 13
+- 14
+- 20
+- 36
+- 39
+iou_match: 0.5
+cluster_min_size: 5
+pca_dimensions: 20
