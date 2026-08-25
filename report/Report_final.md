@@ -342,7 +342,7 @@ Of the detector's false positives, 16 were flagged UNKNOWN by the classifier its
 
 Let's look at the clustering result — the 46 crops the pipeline called UNKNOWN form 3 clusters plus 3 noise points:
 
-![test cluster contingency](image-37.png)
+![test cluster 2D projection](image-37.png)
 
 The class-agnostic clustering is not great here. Although all the unseen symbols were detected and flagged, the clustering was not able to cleanly separate the unknown labels.
 
