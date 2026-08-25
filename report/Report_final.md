@@ -159,10 +159,12 @@ Full implementation details — loss structure, optimizer, augmentation — and 
 Training converges cleanly (curves in Appendix A). Strict metrics (IoU ≥ 0.5), both validation splits pooled:
 
 ```
-TP = 834   FN = 12   FP = 36
-recall    = TP/(TP+FN) = 834/846 = 0.986
-precision = TP/(TP+FP) = 834/870 = 0.959
+TP = 835   FN = 11   FP = 44
+recall    = TP/(TP+FN) = 835/846 = 0.987
+precision = TP/(TP+FP) = 835/879 = 0.950
 ```
+
+Auditing each of these "errors" individually shows that most are not real model errors — loose annotation extents and duplicate boxes, not misses or ghosts:
 
 ![FP/FN audit](image-19.png)
 
