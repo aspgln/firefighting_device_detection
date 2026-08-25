@@ -1,10 +1,13 @@
 # Firefighting Device Symbol Detection — Submission
 
-**Start from the report:** [`Report.html`](Report.html) (download and open in a browser —
-fully self-contained).
+**Start from the report:** [`Report_final.html`](Report_final.html) (download and open
+in a browser — fully self-contained), or [`Report_final.pdf`](Report_final.pdf).
 
-Everything here is also available on GitHub in case you run into any compatibility
-issues: https://github.com/aspgln/firefighting_device_detection
+> **Note:** if the HTML does not render correctly on your machine, the same report can
+> be read directly on GitHub — open
+> [`Report_final.md`](https://github.com/aspgln/firefighting_device_detection/blob/main/Report_final.md),
+> which GitHub renders with all figures. The full repository lives at
+> https://github.com/aspgln/firefighting_device_detection
 
 **Notebooks** (already executed — all outputs and figures are visible without running
 anything), one per stage:

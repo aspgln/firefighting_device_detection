@@ -17,8 +17,8 @@ import re
 import markdown
 
 BASE = pathlib.Path(__file__).resolve().parent
-SOURCE = BASE / "Report_final.md"
-OUTPUT = BASE / "Report_final.html"
+SOURCE = BASE.parent / "Report_final.md"
+OUTPUT = BASE.parent / "Report_final.html"
 
 text = SOURCE.read_text()
 
@@ -47,7 +47,7 @@ for i, block in enumerate(math_blocks):
 import base64
 def _embed_image(match):
     src = match.group(1)
-    path = BASE / src
+    path = BASE.parent / src
     if not path.is_file():
         raise FileNotFoundError(f"image referenced in the report not found: {src}")
     encoded = base64.b64encode(path.read_bytes()).decode()

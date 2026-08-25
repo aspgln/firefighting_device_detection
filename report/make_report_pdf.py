@@ -18,8 +18,8 @@ import markdown
 import weasyprint
 
 BASE = pathlib.Path(__file__).resolve().parent
-SOURCE = BASE / "Report_final.md"
-OUTPUT = BASE / "Report_final.pdf"
+SOURCE = BASE.parent / "Report_final.md"
+OUTPUT = BASE.parent / "Report_final.pdf"
 
 text = SOURCE.read_text()
 
@@ -85,5 +85,5 @@ html = f"""<!DOCTYPE html>
 <style>{STYLE}</style></head>
 <body>{body}</body></html>"""
 
-weasyprint.HTML(string=html, base_url=str(BASE)).write_pdf(OUTPUT)
+weasyprint.HTML(string=html, base_url=str(BASE.parent)).write_pdf(OUTPUT)
 print(f"wrote {OUTPUT} ({OUTPUT.stat().st_size:,} bytes)")

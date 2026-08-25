@@ -12,7 +12,7 @@ The standard approach — e.g., a multi-class YOLO network fine-tuned to recogni
 
 In this project, I built an end-to-end pipeline using YOLO26 models from Ultralytics for automatic symbol detection and classification. Unseen symbols are flagged as UNKNOWN, and a dedicated clustering step groups them for efficient human labeling. To measure generalization, I re-split the data to create a dedicated `val_unseen` set whose classes never appear during training.
 
-![pipeline diagram](pipeline.png)
+![pipeline diagram](report/pipeline.png)
 
 
 **Detection performance at a glance**
@@ -52,10 +52,10 @@ Appendix D. [Classifier failure cases](#appendix-d-classifier-failure-cases)
 
 The [dataset](https://universe.roboflow.com/yaid-pzikt/firefighting-device-detection/dataset/6) contains **148 images, 41 symbol classes, and 3,785 annotated bounding boxes**, pre-split into train / validation / test. The images appear to be patches cropped from one large construction drawing set; each patch comes with bounding-box coordinates and a class label for every symbol.
 
-![labels overlaid](image.png)
+![labels overlaid](report/image.png)
 *Figure 1. An example drawing patch with its bounding-box annotations.*
 
-![class histogram](image-5.png)
+![class histogram](report/image-5.png)
 *Figure 2. Class distribution across the whole dataset.*
 
 ## 1.1 Qualitative observations
@@ -98,7 +98,7 @@ The assignment asks for two inference modes, which suggest different tools:
 We focus on the zero-shot approach for the rest of the report.
 
 **The roadmap.** We train two networks: a detector and a classifier. Unseen symbols are assigned a new label `UNKNOWN`, and a class-agnostic clustering algorithm then groups them together.
-![alt text](pipeline.png)
+![alt text](report/pipeline.png)
 
 We develop each module individually, so each module is validated before the next one depends on it.
 
@@ -166,11 +166,11 @@ precision = TP/(TP+FP) = 835/879 = 0.950
 
 Auditing each of these "errors" individually shows that most are not real model errors — loose annotation extents and duplicate boxes, not misses or ghosts:
 
-![FP/FN audit](image-19.png)
+![FP/FN audit](report/image-19.png)
 
 Let's check one failure case. Detection on one example validation sheet — left: ground truth; right: detector output. **Green** = matched, **red** = missed (false negative), **orange** = detection with no ground-truth box (false positive):
 
-![validation QC overlay](image-6.png)
+![validation QC overlay](report/image-6.png)
 
 Notably, the single red box on this sheet is actually a *correct* detection — it counts as missed only because the annotated box is ~1.5× larger than the symbol, pushing the overlap just below the default IoU 0.5 matching rule of the Ultralytics YOLO implementation.
 
@@ -178,7 +178,7 @@ In addition, the two orange boxes at the bottom-right corner are not actually fa
 
 Example of a duplicate detection (two boxes on one symbol):
 
-![duplicate example](image-9.png)
+![duplicate example](report/image-9.png)
 
 To score the detector fairly and remove these confusions, I applied two corrections: **loose matching** (a symbol counts as found at IoU ≥ 0.1, which forgives annotation-extent mismatches) and a **mini-NMS post-processing step** (drop any detection overlapping a higher-confidence box at IoU > 0.5).
 
@@ -190,19 +190,19 @@ recall = 708/710 = 0.997
 precision = 708/723 = 0.979
 ```
 
-![corrected confusion, val_seen](image-22.png)
+![corrected confusion, val_seen](report/image-22.png)
 
 Much better. The remaining true failures — each FN and FP case shown one by one — are in [Appendix C](#appendix-c-detector-failure-cases).
 
 For applications that value precision over recall (i.e. where an FP is more costly than an FN), the detection confidence threshold can simply be raised:
 
-![threshold sweep](image-27.png)
+![threshold sweep](report/image-27.png)
 
 ### Stage 1 results on `val_unseen`
 
 The same overlay on a sheet from **val_unseen** — all 18 symbols on this sheet belong to classes the detector never saw in training, and all are found:
 
-![val_unseen QC overlay](image-7.png)
+![val_unseen QC overlay](report/image-7.png)
 
 **Metrics on the unseen split, after the same corrections** (loose matching + duplicate removal):
 
@@ -212,7 +212,7 @@ recall = 134/136 = 0.985
 precision = 134/135 = 0.993
 ```
 
-![corrected confusion, val_unseen](image-20.png)
+![corrected confusion, val_unseen](report/image-20.png)
 
 The remaining error cases are shown in [Appendix C](#appendix-c-detector-failure-cases).
 
@@ -243,7 +243,7 @@ top-5 accuracy:   1.0000
 
 Confusion matrix on the seen validation crops:
 
-![classifier confusion](image-11.png)
+![classifier confusion](report/image-11.png)
 
 The only two failures are shown case by case in [Appendix D](#appendix-d-classifier-failure-cases): one is a genuine look-alike confusion (rejected to human review by the pipeline's low-confidence rule), and the other turned out to be a **ground-truth label error** — arguably the true crop accuracy is 708/709.
 
@@ -269,7 +269,7 @@ where \(p_c(x)\) is the classifier's softmax probability for class \(c\) given c
 
 The probability landscape below shows the separation between the seen and unseen populations:
 
-![probability landscape](image-28.png)
+![probability landscape](report/image-28.png)
 
 ### Step 2 — clustering
 
@@ -281,17 +281,17 @@ Instead of a human labeling every rejected crop, the crops are grouped. The clas
 
 Let's plot the first two principal components after HDBSCAN clustering:
 
-![2D cluster projection](image-14.png)
+![2D cluster projection](report/image-14.png)
 
 The single gray × (noise, left panel) is the singleton — a lone dot at the same spot in the right panel. Every other group matches cluster-for-class.
 
 The same result viewed as a cluster-vs-class contingency matrix:
 
-![cluster contingency](image-29.png)
+![cluster contingency](report/image-29.png)
 
 Interestingly, the algorithm produced two clusters (4 and 5) that turn out to be the *same* class. Why?
 
-![cluster montage](image-30.png)
+![cluster montage](report/image-30.png)
 
 Look at clusters 4 and 5 in the montage — no wonder they were separated: the class has two genuinely different visual variants. And the noise point? It is the singleton class, `explosion-proof-smoke-detector`!
 
@@ -305,11 +305,11 @@ The frozen pipeline: **single-class YOLO26m detector (conf 0.25) → context cro
 
 **What is in the test set** — 18 untouched drawings, 424 ground-truth boxes, 30 of the 41 classes, including 13 boxes of two never-trained classes:
 
-![test class distribution](image-15.png)
+![test class distribution](report/image-15.png)
 
 ## 4.1 Detection results
 
-![test QC overlay](image-16.png)
+![test QC overlay](report/image-16.png)
 
 ```
 TP = 424   FN = 0   FP = 15
@@ -317,7 +317,7 @@ recall = 1.000
 precision = 0.966
 ```
 
-![test corrected confusion](image-31.png)
+![test corrected confusion](report/image-31.png)
 
 **Recall 424/424 = 100% — zero missed symbols!** The residual false positives cluster at patch borders on clipped glyphs; the individual cases are shown in [Appendix C.5](#appendix-c-detector-failure-cases).
 
@@ -325,7 +325,7 @@ precision = 0.966
 
 Confusion matrix over the 411 seen-class boxes (pipeline output = named class / UNKNOWN):
 
-![test confusion matrix](image-34.png)
+![test confusion matrix](report/image-34.png)
 
 The named-vs-named region is **exactly diagonal — zero silent naming errors**. All error mass sits in the UNKNOWN column:
 
@@ -342,13 +342,13 @@ Of the detector's false positives, 16 were flagged UNKNOWN by the classifier its
 
 Let's look at the clustering result — the 46 crops the pipeline called UNKNOWN form 3 clusters plus 3 noise points:
 
-![test cluster 2D projection](image-37.png)
+![test cluster 2D projection](report/image-37.png)
 
 The class-agnostic clustering is not great here. Although all the unseen symbols were detected and flagged, the clustering was not able to cleanly separate the unknown labels.
 
 Visualizing each cluster:
 
-![test cluster montage](image-36.png)
+![test cluster montage](report/image-36.png)
 
 > **▶ Key takeaway.** The detector and the classifier reach perfect corrected recall with zero wrong-class errors. The class-agnostic clustering struggles to separate the unseen symbols on the test split — the clearest target for improvement.
 
@@ -445,25 +445,25 @@ Case-by-case evidence for the detector audits (validation, §3 Stage 1; test, §
 
 ### C.1 val_seen — remaining false negatives (truly missed symbols)
 
-![val_seen FN cases](image-25.png)
+![val_seen FN cases](report/image-25.png)
 
 ### C.2 val_seen — remaining false positives (ghost detections)
 
-![val_seen FP cases](image-26.png)
+![val_seen FP cases](report/image-26.png)
 
 ### C.3 val_unseen — remaining false negatives
 
-![val_unseen FN cases](image-23.png)
+![val_unseen FN cases](report/image-23.png)
 
 ### C.4 val_unseen — remaining false positives
 
-![val_unseen FP cases](image-24.png)
+![val_unseen FP cases](report/image-24.png)
 
 ### C.5 test split — residual false positives
 
 After corrected scoring the test split has zero missed symbols; the remaining false positives sit mostly at patch borders on clipped glyphs (§4.1):
 
-![test FP cases](image-32.png)
+![test FP cases](report/image-32.png)
 
 ---
 
@@ -471,7 +471,7 @@ After corrected scoring the test split has zero missed symbols; the remaining fa
 
 The only two misclassified crops out of 709 seen-validation crops, each shown next to a training exemplar of the *predicted* class so the confusion can be judged directly:
 
-![classifier failures](image-12.png)
+![classifier failures](report/image-12.png)
 
 - **Failure 1 (Mbf → Mpy, prob 0.67):** a genuine hard case — the two classes share the identical green box and differ by a ~10 px letter code. The low confidence means the full pipeline *rejects* this crop to human review rather than mis-naming it.
 - **Failure 2 (K6, prob 0.97):** auditing this case showed the validation crop's **ground-truth label is wrong**: the crop is a clean "K6" wire tag, visually identical to the *predicted* class's training crops and unlike its own labeled class's training crops. The classifier's high-confidence "error" agrees with the pixels — arguably the true crop accuracy is 708/709.
