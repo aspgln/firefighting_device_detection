@@ -1,0 +1,12 @@
+{
+  "encoder": "E6",
+  "center": true,
+  "knn_k": 5,
+  "reject_score": "mean cosine similarity to 5 nearest train crops",
+  "reject_tau": 0.8130804838311232,
+  "accept_rate": 0.975,
+  "cluster_t": 0.32,
+  "cluster_method": "HAC average linkage on 1 - cosine",
+  "gallery": "train split, matched crops",
+  "selected_on": "val_seen + val_unseen only; test untouched"
+}

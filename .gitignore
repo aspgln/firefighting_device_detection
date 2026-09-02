@@ -12,3 +12,10 @@ results/
 # environment noise
 __pycache__/
 .ipynb_checkpoints/
+
+# SSL revision: raw pretraining data + regenerable caches (rebuilt by ssl_eval/01-03)
+data/
+saved_models/
+ssl_eval/embeddings/
+# superseded exploratory SSL round (kept locally; ssl_eval/ is the final version)
+SSL/

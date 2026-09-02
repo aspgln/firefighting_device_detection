@@ -1,0 +1,9 @@
+outcome,classes,new pipeline,original pipeline
+correctly named,seen,396,389
+named wrongly,seen,0,0
+flagged UNKNOWN,seen,15,15
+missed,seen,0,7
+correctly named,unseen,0,0
+named wrongly,unseen,0,0
+flagged UNKNOWN,unseen,13,13
+missed,unseen,0,0
